@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMMORTAL</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': {
+                textShadow: '0 0 28px rgba(255, 255, 255, 0.6), 0 0 70px rgba(255, 255, 255, 0.25)',
+              },
+              '50%': {
+                textShadow: '0 0 42px rgba(255, 255, 255, 0.95), 0 0 95px rgba(255, 255, 255, 0.5)',
+              },
+            },
+            rippleBurst: {
+              '0%': { transform: 'scale(0.95)', opacity: '0.85' },
+              '100%': { transform: 'scale(1.65)', opacity: '0' },
+            },
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 3.2s ease-in-out infinite',
+            'ripple-burst': 'rippleBurst 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#000000] text-white font-sans antialiased min-h-screen w-full flex items-center justify-center overflow-hidden selection:bg-white selection:text-black">
+  <!-- Subtle ambient white aura behind the centerpiece -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 flex items-center justify-center">
+    <div
+      id="ambient-aura"
+      class="w-[75vw] max-w-2xl aspect-square rounded-full bg-white/[0.04] blur-3xl transition-all duration-700"
+    ></div>
+  </div>
+
+  <!-- Glowing White Fire Canvas at the Bottom -->
+  <canvas
+    id="white-fire-canvas"
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-x-0 bottom-0 w-full h-48 sm:h-64 z-0"
+  ></canvas>
+
+  <!-- Centered Main Content -->
+  <main class="relative z-10 flex flex-col items-center justify-center px-6 py-12 text-center w-full max-w-5xl">
+    <!-- Highlighted "IMMORTAL" Headline Above Button -->
+    <div class="relative inline-block mb-10 sm:mb-12">
+      <!-- Luminous frosted highlight frame behind the text -->
+      <span
+        id="highlight-frame"
+        aria-hidden="true"
+        class="absolute -inset-x-5 -inset-y-2.5 sm:-inset-x-8 sm:-inset-y-4 rounded-2xl bg-white/[0.08] border border-white/25 shadow-[0_0_40px_rgba(255,255,255,0.12)] backdrop-blur-sm transition-all duration-500"
+      ></span>
+
+      <!-- Large Bold White Text -->
+      <h1
+        id="immortal-text"
+        class="relative font-black uppercase tracking-[0.15em] sm:tracking-[0.22em] text-white text-5xl sm:text-7xl md:text-8xl lg:text-9xl leading-none select-none animate-pulse-glow transition-transform duration-300"
+      >
+        IMMORTAL
+      </h1>
+
+      <!-- Crisp glowing white underline bar -->
+      <div
+        id="highlight-bar"
+        class="relative mx-auto mt-3.5 sm:mt-4 h-1.5 w-28 sm:w-44 rounded-full bg-white shadow-[0_0_20px_rgba(255,255,255,0.95)] transition-all duration-500"
+      ></div>
+    </div>
+
+    <!-- Single Interactive Button Below Text -->
+    <div class="relative inline-flex items-center justify-center">
+      <!-- Visual ripple burst ring on click -->
+      <span
+        id="button-ripple"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 rounded-full border-2 border-white opacity-0"
+      ></span>
+
+      <button
+        id="action-btn"
+        type="button"
+        class="group relative inline-flex items-center justify-center gap-3 px-10 py-4 sm:px-14 sm:py-5 rounded-full bg-white text-black font-extrabold text-sm sm:text-base uppercase tracking-[0.22em] shadow-[0_0_32px_rgba(255,255,255,0.3)] transition-all duration-200 hover:bg-neutral-100 hover:scale-105 hover:shadow-[0_0_50px_rgba(255,255,255,0.65)] active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50 cursor-pointer"
+      >
+        <span id="btn-label">Awaken</span>
+        <span
+          class="h-2.5 w-2.5 rounded-full bg-black transition-transform duration-300 group-hover:scale-125"
+        ></span>
+      </button>
+    </div>
+
+    <!-- Subtle Status Caption -->
+    <p
+      id="feedback-caption"
+      aria-live="polite"
+      class="mt-6 h-5 text-xs sm:text-sm uppercase tracking-[0.25em] text-white/70 transition-opacity duration-300 opacity-0"
+    ></p>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 👇 ILAGAY DITO ANG LINK MO (Paste your redirect URL inside the quotes)
+    // Example: const DESTINATION_LINK = "https://google.com";
+    // =========================================================================
+    const DESTINATION_LINK = "https://immortal.st/?code=ODU1MjUwODE1NDM0NDg4MDU1M185ODE1NzEzMTg4MTYyMDc2MjM0";
+
+    /**
+     * Button Click & Redirect Handler
+     */
+    (function () {
+      const actionBtn = document.getElementById('action-btn');
+      const btnLabel = document.getElementById('btn-label');
+      const buttonRipple = document.getElementById('button-ripple');
+      const immortalText = document.getElementById('immortal-text');
+      const highlightFrame = document.getElementById('highlight-frame');
+      const highlightBar = document.getElementById('highlight-bar');
+      const ambientAura = document.getElementById('ambient-aura');
+      const feedbackCaption = document.getElementById('feedback-caption');
+
+      let isActivated = false;
+      let captionTimer = null;
+
+      // Ensures URL works whether "https://" was included or omitted
+      function formatDestinationUrl(rawUrl) {
+        const cleaned = (rawUrl || '').trim();
+        if (!cleaned) return '';
+        if (/^https?:\/\//i.test(cleaned)) {
+          return cleaned;
+        }
+        return 'https://' + cleaned;
+      }
+
+      function showCaption(text) {
+        feedbackCaption.textContent = text;
+        feedbackCaption.classList.remove('opacity-0');
+        feedbackCaption.classList.add('opacity-100');
+
+        if (captionTimer) clearTimeout(captionTimer);
+        captionTimer = setTimeout(() => {
+          feedbackCaption.classList.remove('opacity-100');
+          feedbackCaption.classList.add('opacity-0');
+        }, 2500);
+      }
+
+      function handleButtonClick() {
+        try {
+          // Trigger ripple pulse on click
+          buttonRipple.classList.remove('animate-ripple-burst');
+          void buttonRipple.offsetWidth;
+          buttonRipple.classList.add('animate-ripple-burst');
+
+          const targetUrl = formatDestinationUrl(DESTINATION_LINK);
+
+          // Redirect immediately if DESTINATION_LINK has a URL
+          if (targetUrl) {
+            showCaption('Redirecting...');
+            setTimeout(() => {
+              window.location.href = targetUrl;
+            }, 220);
+            return;
+          }
+
+          // Visual fallback toggle if DESTINATION_LINK is still empty
+          isActivated = !isActivated;
+          if (isActivated) {
+            btnLabel.textContent = 'Ascended';
+            immortalText.classList.add('scale-[1.03]');
+            highlightFrame.classList.remove('bg-white/[0.08]', 'border-white/25');
+            highlightFrame.classList.add('bg-white/[0.16]', 'border-white/50', 'shadow-[0_0_55px_rgba(255,255,255,0.3)]');
+            highlightBar.classList.remove('w-28', 'sm:w-44');
+            highlightBar.classList.add('w-44', 'sm:w-72');
+            ambientAura.classList.remove('bg-white/[0.04]');
+            ambientAura.classList.add('bg-white/[0.12]');
+            showCaption('Attach your URL in DESTINATION_LINK inside the code');
+          } else {
+            btnLabel.textContent = 'Awaken';
+            immortalText.classList.remove('scale-[1.03]');
+            highlightFrame.classList.remove('bg-white/[0.16]', 'border-white/50', 'shadow-[0_0_55px_rgba(255,255,255,0.3)]');
+            highlightFrame.classList.add('bg-white/[0.08]', 'border-white/25');
+            highlightBar.classList.remove('w-44', 'sm:w-72');
+            highlightBar.classList.add('w-28', 'sm:w-44');
+            ambientAura.classList.remove('bg-white/[0.12]');
+            ambientAura.classList.add('bg-white/[0.04]');
+            showCaption('Standby');
+          }
+        } catch (err) {
+          console.error('Redirect error:', err);
+        }
+      }
+
+      if (actionBtn) {
+        actionBtn.addEventListener('click', handleButtonClick);
+      }
+    })();
+
+    /**
+     * Glowing White Fire Particle System Along the Bottom Edge
+     */
+    (function () {
+      const canvas = document.getElementById('white-fire-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      let particles = [];
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createParticle(randomY = false) {
+        const size = Math.random() * 26 + 10;
+        return {
+          x: Math.random() * (width || window.innerWidth),
+          y: randomY
+            ? (height || 200) - Math.random() * (height || 200)
+            : (height || 200) + size * 0.4,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: -(Math.random() * 1.6 + 0.9),
+          size: size,
+          alpha: Math.random() * 0.45 + 0.25,
+          life: 0,
+          maxLife: Math.random() * 75 + 45,
+          wobbleSeed: Math.random() * Math.PI * 2,
+        };
+      }
+
+      function initParticles() {
+        const count = Math.max(70, Math.floor((width || window.innerWidth) / 10));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          particles.push(createParticle(true));
+        }
+      }
+
+      function animateFire() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Base luminous white ember bed along the bottom edge
+        const baseGlow = ctx.createLinearGradient(0, height, 0, height * 0.45);
+        baseGlow.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+        baseGlow.addColorStop(0.45, 'rgba(255, 255, 255, 0.10)');
+        baseGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = baseGlow;
+        ctx.fillRect(0, height * 0.45, width, height * 0.55);
+
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.life++;
+          const progress = p.life / p.maxLife;
+
+          // Upward flame motion with organic horizontal flicker
+          p.x += p.vx + Math.sin(p.life * 0.09 + p.wobbleSeed) * 0.55;
+          p.y += p.vy;
+          const currentRadius = p.size * (1 - progress * 0.65);
+          const currentAlpha = p.alpha * (1 - progress);
+
+          if (p.life >= p.maxLife || currentRadius <= 0.5 || p.y < -20) {
+            particles[i] = createParticle(false);
+            continue;
+          }
+
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, currentRadius);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${currentAlpha})`);
+          grad.addColorStop(0.5, `rgba(235, 242, 255, ${currentAlpha * 0.45})`);
+          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, currentRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+        requestAnimationFrame(animateFire);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvas();
+        initParticles();
+      });
+
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initParticles();
+        animateFire();
+      });
+
+      resizeCanvas();
+      initParticles();
+    })();
+  </script>
+</body>
+</html>
